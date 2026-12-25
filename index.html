@@ -998,8 +998,30 @@
                     doc.addImage(subImg, 'PNG', x + 2, y + imgH + 12, cardW - 4, 9);
                 }
 
-                doc.save('كتالوج_العطور.pdf');
-                showToast('تم حفظ ملف الـ PDF بنجاح!', 'success');
+                const pdfBlob = doc.output('blob');
+                const pdfFile = new File([pdfBlob], 'كتالوج_العطور.pdf', { type: 'application/pdf' });
+
+                // On mobile, use the native share/save sheet so the user can choose
+                // Save to Files / Documents instead of showing a false success toast.
+                if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [pdfFile] }))) {
+                    await navigator.share({
+                        files: [pdfFile],
+                        title: 'كتالوج العطور',
+                        text: 'ملف كتالوج العطور بصيغة PDF'
+                    });
+                    showToast('تم فتح خيارات الحفظ. اختر حفظ في الملفات وحدد مجلد المستندات.', 'success');
+                } else {
+                    const pdfUrl = URL.createObjectURL(pdfBlob);
+                    const link = document.createElement('a');
+                    link.href = pdfUrl;
+                    link.download = 'كتالوج_العطور.pdf';
+                    link.style.display = 'none';
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    setTimeout(() => URL.revokeObjectURL(pdfUrl), 60000);
+                    showToast('بدأ تنزيل ملف PDF. تحقق من التنزيلات أو اختر حفظ في الملفات.', 'success');
+                }
             } catch (err) {
                 console.error('PDF Error:', err);
                 showToast('تعذّر إنشاء PDF: ' + (err.message || ''), 'error');
