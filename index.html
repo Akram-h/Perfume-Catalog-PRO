@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كتالوج العطور الفاخر - الهمام للبرمجيات</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- jsPDF for Direct PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        tajawal: ['Tajawal', 'sans-serif']
+                    },
+                    colors: {
+                        navy: {
+                            950: '#060c18',
+                            900: '#0b1528',
+                            800: '#12213d',
+                            700: '#1c3157'
+                        },
+                        gold: {
+                            300: '#f5d98a',
+                            400: '#e8c15a',
+                            500: '#d4af37',
+                            600: '#b38f22'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background-color: #f4f6fa;
+            color: #0b1528;
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, #d4af37 0%, #f5d98a 50%, #b38f22 100%);
+        }
+        .navy-gradient {
+            background: linear-gradient(135deg, #060c18 0%, #0b1528 50%, #1c3157 100%);
+        }
+        .perfume-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(11, 21, 40, 0.14);
+        }
+        /* Print Styles */
+        @media print {
+            body { background: #ffffff !important; }
+            .no-print { display: none !important; }
+            #catalogGrid {
+                display: grid !important;
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 16px !important;
+            }
+            .perfume-card {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                box-shadow: none !important;
+                border: 1px solid #d4af37 !important;
+            }
+            .print-only { display: block !important; }
+        }
+        .print-only { display: none; }
+    </style>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0b1528">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="كتالوج العطور">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none no-print"></div>
+
+    <!-- Header -->
+    <header class="navy-gradient text-white shadow-xl border-b-4 border-gold-500">
+        <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col md:flex-row items-center justify-between gap-4">
+            <!-- Brand / Logo -->
+            <div class="flex items-center gap-4">
+                <div onclick="openSettingsModal()" title="اضغط لتغيير الشعار" class="cursor-pointer relative group w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 border-gold-400 bg-navy-900/80 flex items-center justify-center overflow-hidden shadow-lg shrink-0">
+                    <div id="headerLogoContainer" class="w-full h-full flex items-center justify-center">
+                        <i class="fa-solid fa-spray-can-sparkles text-3xl text-gold-400"></i>
+                    </div>
+                    <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-xs text-white font-bold no-print">
+                        تغيير
+                    </div>
+                </div>
+                <div>
+                    <h1 id="headerTitle" class="text-xl sm:text-2xl font-extrabold text-gold-300 tracking-wide">كتالوج العطور الفاخر</h1>
+                    <p class="text-xs sm:text-sm text-slate-300 font-tajawal mt-0.5">LUXURY FRAGRANCE COLLECTION</p>
+                    <p class="text-xs sm:text-sm text-gold-400 font-bold mt-1 flex items-center gap-1.5">
+                        <i class="fa-brands fa-whatsapp text-green-400 text-base"></i>
+                        <span id="headerPhone" dir="ltr">07838529876</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center justify-center gap-2 no-print">
+                <button onclick="openPerfumeModal()" class="gold-gradient text-navy-950 font-bold px-4 py-2.5 rounded-xl shadow hover:brightness-110 transition flex items-center gap-2 text-sm">
+                    <i class="fa-solid fa-plus"></i> إضافة عطر
+                </button>
+                <button onclick="openCompanyModal()" class="bg-navy-700 hover:bg-navy-800 border border-gold-500/50 text-gold-300 font-bold px-3.5 py-2.5 rounded-xl transition flex items-center gap-2 text-sm">
+                    <i class="fa-solid fa-building"></i> الشركات
+                </button>
+                <button onclick="openSettingsModal()" class="bg-navy-700 hover:bg-navy-800 border border-slate-500 text-white font-semibold px-3.5 py-2.5 rounded-xl transition flex items-center gap-2 text-sm">
+                    <i class="fa-solid fa-gear"></i> الإعدادات
+                </button>
+                <button onclick="openImportModal()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-3.5 py-2.5 rounded-xl transition flex items-center gap-2 text-sm">
+                    <i class="fa-solid fa-file-import"></i> استيراد
+                </button>
+                <button onclick="exportDataJSON()" class="bg-slate-700 hover:bg-slate-600 text-white font-semibold px-3.5 py-2.5 rounded-xl transition flex items-center gap-2 text-sm">
+                    <i class="fa-solid fa-download"></i> تصدير JSON
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Controls & Export Bar -->
+    <section class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-30 no-print">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+            <!-- Search & Filters -->
+            <div class="flex flex-wrap items-center gap-2 flex-1">
+                <div class="relative flex-1 min-w-[200px]">
+                    <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="searchInput" oninput="renderCatalog()" placeholder="ابحث بالاسم (عربي/إنجليزي)، الرقم، أو الشركة..." class="w-full pr-10 pl-3 py-2 rounded-xl border border-slate-300 focus:border-gold-500 focus:ring-2 focus:ring-gold-400/30 outline-none text-sm">
+                </div>
+                <select id="categoryFilter" onchange="renderCatalog()" class="py-2 px-3 rounded-xl border border-slate-300 text-sm focus:border-gold-500 outline-none bg-white">
+                    <option value="ALL">كل الفئات</option>
+                    <option value="M">رجالي (M)</option>
+                    <option value="W">نسائي (W)</option>
+                    <option value="U">للجنسين (U)</option>
+                </select>
+                <select id="companyFilter" onchange="renderCatalog()" class="py-2 px-3 rounded-xl border border-slate-300 text-sm focus:border-gold-500 outline-none bg-white">
+                    <option value="ALL">كل الشركات</option>
+                </select>
+                <button onclick="togglePrices()" id="togglePricesBtn" class="py-2 px-3 rounded-xl border border-slate-300 text-sm hover:bg-slate-50 transition flex items-center gap-1.5 font-semibold text-navy-900">
+                    <i class="fa-solid fa-eye"></i> إخفاء الأسعار
+                </button>
+            </div>
+
+            <!-- PDF & Print Controls -->
+            <div class="flex flex-wrap items-center gap-2">
+                <select id="pdfPerPage" class="py-2 px-3 rounded-xl border border-gold-500/60 bg-amber-50 text-navy-900 font-bold text-sm outline-none">
+                    <option value="4">4 عطور بالورقة (صور ضخمة)</option>
+                    <option value="6" selected>6 عطور بالورقة (صور كبيرة)</option>
+                </select>
+                <button id="btnDownloadPDF" onclick="downloadCatalogPDF()" class="bg-rose-700 hover:bg-rose-600 text-white font-bold px-4 py-2 rounded-xl shadow transition flex items-center gap-2 text-sm">
+                    <i class="fa-solid fa-file-pdf"></i> حفظ PDF مباشر
+                </button>
+                <button onclick="window.print()" class="bg-navy-900 hover:bg-navy-800 text-gold-300 font-bold px-4 py-2 rounded-xl shadow transition flex items-center gap-2 text-sm">
+                    <i class="fa-solid fa-print"></i> طباعة
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Catalog Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+        <!-- Print-only Title -->
+        <div class="print-only text-center mb-6 border-b-2 border-gold-500 pb-4">
+            <h2 id="printTitle" class="text-2xl font-extrabold text-navy-900">كتالوج العطور الفاخر</h2>
+            <p id="printPhone" class="text-sm font-bold text-gold-600 mt-1" dir="ltr">07838529876</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="flex items-center justify-between mb-4 text-sm text-slate-600 no-print">
+            <span>عدد العطور المعروضة: <strong id="catalogCount" class="text-navy-900">0</strong></span>
+            <button onclick="confirmResetDemo()" class="text-xs text-rose-600 hover:underline font-semibold">استعادة البيانات الافتراضية</button>
+        </div>
+
+        <!-- Catalog Grid -->
+        <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            <!-- Cards rendered by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-16 bg-white rounded-2xl border border-dashed border-slate-300 mt-4">
+            <i class="fa-solid fa-box-open text-5xl text-slate-300 mb-3"></i>
+            <p class="text-slate-600 font-bold text-lg">لا توجد عطور مطابقة</p>
+            <p class="text-slate-400 text-sm mt-1">جرّب تغيير البحث أو اضغط على "إضافة عطر" لإضافة منتج جديد.</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="navy-gradient text-slate-300 border-t-4 border-gold-500 py-5 mt-8 text-center">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="text-sm font-bold text-gold-300">الهمام للبرمجيات — <span dir="ltr">07838529876</span></p>
+            <p class="text-xs text-slate-400 mt-1">يتم حفظ كافة العطور والشركات والشعار تلقائياً في متصفحك.</p>
+        </div>
+    </footer>
+
+    <!-- Modal: Add / Edit Perfume -->
+    <div id="perfumeModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto border-2 border-gold-500/40">
+            <div class="navy-gradient text-white px-5 py-4 flex items-center justify-between rounded-t-xl">
+                <h3 id="perfumeModalTitle" class="font-bold text-lg text-gold-300">إضافة عطر جديد</h3>
+                <button onclick="closePerfumeModal()" class="text-slate-300 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+            <form id="perfumeForm" onsubmit="savePerfume(event)" class="p-5 space-y-4">
+                <input type="hidden" id="editIndex" value="-1">
+                <input type="hidden" id="fieldImageData" value="">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-navy-900 mb-1">رقم العطر (اختياري)</label>
+                        <input type="text" id="fieldNo" placeholder="مثال: 101" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-gold-500 outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-navy-900 mb-1">الشركة *</label>
+                        <div class="flex gap-1.5">
+                            <select id="fieldCompany" required class="flex-1 px-3 py-2 rounded-xl border border-slate-300 focus:border-gold-500 outline-none text-sm bg-white"></select>
+                            <button type="button" onclick="openCompanyModal()" title="إضافة شركة" class="px-3 rounded-xl bg-navy-900 text-gold-300 hover:bg-navy-800 font-bold">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-navy-900 mb-1">اسم العطر (عربي) *</label>
+                    <input type="text" id="fieldNameAr" required placeholder="مثال: أمير الشباب" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-gold-500 outline-none text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-navy-900 mb-1">اسم العطر (إنجليزي - اختياري)</label>
+                    <input type="text" id="fieldNameEn" dir="ltr" placeholder="e.g. Ameer Al Shabab" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-gold-500 outline-none text-sm">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-navy-900 mb-1">الفئة (النوع) *</label>
+                        <select id="fieldCategory" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-gold-500 outline-none text-sm bg-white">
+                            <option value="M">رجالي (M)</option>
+                            <option value="W">نسائي (W)</option>
+                            <option value="U">للجنسين (U)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-navy-900 mb-1">السعر (د.ع أو $) *</label>
+                        <input type="number" step="any" id="fieldPrice" required placeholder="20000" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-gold-500 outline-none text-sm">
+                    </div>
+                </div>
+
+                <!-- Image Upload -->
+                <div>
+                    <label class="block text-xs font-bold text-navy-900 mb-1">صورة العطر (تُضغط تلقائياً للحفظ السريع)</label>
+                    <div class="flex items-center gap-3">
+                        <div id="imagePreviewBox" class="w-24 h-24 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0">
+                            <i class="fa-solid fa-image text-2xl text-slate-300"></i>
+                        </div>
+                        <div class="flex flex-col gap-2 flex-1">
+                            <input type="file" id="fieldImageFile" accept="image/*" onchange="handleImageUpload(event)" class="text-xs file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-navy-900 file:text-gold-300 file:font-bold file:cursor-pointer">
+                            <button type="button" onclick="clearFormImage()" class="text-xs text-rose-600 hover:underline text-right w-fit font-semibold">إزالة الصورة</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 pt-3 border-t border-slate-200">
+                    <button type="submit" class="flex-1 gold-gradient text-navy-950 font-extrabold py-2.5 rounded-xl shadow hover:brightness-110 transition">حفظ العطر</button>
+                    <button type="button" onclick="closePerfumeModal()" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold transition">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Manage Companies -->
+    <div id="companyModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border-2 border-gold-500/40">
+            <div class="navy-gradient text-white px-5 py-4 flex items-center justify-between rounded-t-xl">
+                <h3 class="font-bold text-lg text-gold-300">إدارة شركات العطور</h3>
+                <button onclick="closeCompanyModal()" class="text-slate-300 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="flex gap-2">
+                    <input type="text" id="newCompanyName" placeholder="اسم الشركة الجديدة (مثال: EMSA)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 focus:border-gold-500 outline-none text-sm">
+                    <button onclick="addCompany()" class="gold-gradient text-navy-950 font-bold px-4 py-2 rounded-xl shadow">إضافة</button>
+                </div>
+                <div id="companiesList" class="max-h-60 overflow-y-auto space-y-2">
+                    <!-- Companies rendered here -->
+                </div>
+                <button onclick="closeCompanyModal()" class="w-full py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Settings & Logo -->
+    <div id="settingsModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border-2 border-gold-500/40">
+            <div class="navy-gradient text-white px-5 py-4 flex items-center justify-between rounded-t-xl">
+                <h3 class="font-bold text-lg text-gold-300">إعدادات الكتالوج والشعار</h3>
+                <button onclick="closeSettingsModal()" class="text-slate-300 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-navy-900 mb-1">شعار الكتالوج (Logo)</label>
+                    <div class="flex items-center gap-3">
+                        <div id="settingsLogoPreview" class="w-16 h-16 rounded-xl border-2 border-dashed border-slate-300 bg-navy-900 flex items-center justify-center overflow-hidden shrink-0">
+                            <i class="fa-solid fa-spray-can-sparkles text-2xl text-gold-400"></i>
+                        </div>
+                        <div class="flex flex-col gap-1.5 flex-1">
+                            <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="text-xs file:ml-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-navy-900 file:text-gold-300 file:font-bold">
+                            <button type="button" onclick="resetLogo()" class="text-xs text-rose-600 hover:underline text-right w-fit font-semibold">إزالة الشعار والعودة للافتراضي</button>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-navy-900 mb-1">عنوان الكتالوج الرئيسي</label>
+                    <input type="text" id="settingTitle" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-gold-500 outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-navy-900 mb-1">رقم الهاتف / الواتساب</label>
+                    <input type="text" id="settingPhone" dir="ltr" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-gold-500 outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-navy-900 mb-1">العملة</label>
+                    <input type="text" id="settingCurrency" placeholder="د.ع" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-gold-500 outline-none text-sm">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="saveSettings()" class="flex-1 gold-gradient text-navy-950 font-extrabold py-2.5 rounded-xl shadow">حفظ الإعدادات</button>
+                    <button onclick="closeSettingsModal()" class="px-5 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-bold">إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Import JSON / CSV -->
+    <div id="importModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border-2 border-gold-500/40">
+            <div class="navy-gradient text-white px-5 py-4 flex items-center justify-between rounded-t-xl">
+                <h3 class="font-bold text-lg text-gold-300">استيراد بيانات JSON / CSV</h3>
+                <button onclick="closeImportModal()" class="text-slate-300 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-navy-900 mb-1">اختر الملف (JSON أو CSV):</label>
+                    <input type="file" id="importFileInput" accept=".json,.csv" class="w-full text-xs border border-slate-300 rounded-xl p-2">
+                </div>
+                <div class="flex items-center gap-4 text-sm">
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="radio" name="importMode" value="append" checked> إضافة للقائمة الحالية
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="radio" name="importMode" value="replace"> استبدال الكل
+                    </label>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="processImportFile()" class="flex-1 bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl">استيراد البيانات</button>
+                    <button onclick="closeImportModal()" class="px-5 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-bold">إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DATA_KEY = 'alhumam_perfumes_v2';
+        const COMPANIES_KEY = 'alhumam_companies_v2';
+        const SETTINGS_KEY = 'alhumam_settings_v2';
+
+        const DEFAULT_COMPANIES = ['EMSA', 'DHH', 'CR', 'SOZIO', 'BELL', 'LATTAFA'];
+        const DEFAULT_SETTINGS = {
+            title: 'كتالوج العطور الفاخر',
+            phone: '07838529876',
+            currency: 'د.ع',
+            logo: ''
+        };
+        const DEMO_PERFUMES = [
+            { no: '100', company: 'EMSA', nameAr: 'إلين هايبر سينس', nameEn: 'Alien Hypersense - Mugler', category: 'W', price: 25000, image: '' },
+            { no: '101', company: 'EMSA', nameAr: 'الوسام الأبيض', nameEn: 'Al Wisam White', category: 'M', price: 20000, image: '' },
+            { no: '102', company: 'EMSA', nameAr: 'نيشاني هاسيفات', nameEn: 'Nishane Hacivat', category: 'U', price: 25000, image: '' },
+            { no: '103', company: 'DHH', nameAr: 'أمير الشباب', nameEn: 'Ameer Al Shabab', category: 'M', price: 20000, image: '' },
+            { no: '104', company: 'CR', nameAr: 'الليمون الصناعي', nameEn: 'Silver Classic Lemon', category: 'U', price: 10000, image: '' },
+            { no: '105', company: 'SOZIO', nameAr: 'كوكو شانيل', nameEn: 'Coco Chanel', category: 'W', price: 22000, image: '' },
+            { no: '106', company: 'LATTAFA', nameAr: 'عود الملوك', nameEn: 'Oud Al Mulook', category: 'M', price: 18000, image: '' }
+        ];
+
+        let perfumes = [];
+        let companies = [];
+        let settings = { ...DEFAULT_SETTINGS };
+        let showPrices = true;
+
+        // Safe init
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSettings();
+            loadCompanies();
+            loadData();
+            populateCompanySelects();
+            applySettingsToUI();
+            renderCatalog();
+        });
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-700 text-white border-emerald-400',
+                error: 'bg-rose-700 text-white border-rose-400',
+                info: 'bg-navy-900 text-gold-300 border-gold-500'
+            };
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl border text-sm font-bold text-center transition ${colors[type] || colors.info}`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => { el.remove(); }, 3500);
+        }
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(DATA_KEY);
+                perfumes = raw ? JSON.parse(raw) : [...DEMO_PERFUMES];
+                if (!Array.isArray(perfumes)) perfumes = [...DEMO_PERFUMES];
+            } catch (e) {
+                perfumes = [...DEMO_PERFUMES];
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(DATA_KEY, JSON.stringify(perfumes));
+                return true;
+            } catch (err) {
+                console.error('Storage Error:', err);
+                showToast('مساحة الحفظ في المتصفح ممتلئة! جرّب صورة أصغر أو احذف بعض العطور القديمة.', 'error');
+                return false;
+            }
+        }
+
+        function loadCompanies() {
+            try {
+                const raw = localStorage.getItem(COMPANIES_KEY);
+                companies = raw ? JSON.parse(raw) : [...DEFAULT_COMPANIES];
+                if (!Array.isArray(companies) || companies.length === 0) companies = [...DEFAULT_COMPANIES];
+            } catch (e) {
+                companies = [...DEFAULT_COMPANIES];
+            }
+        }
+
+        function saveCompanies() {
+            try {
+                localStorage.setItem(COMPANIES_KEY, JSON.stringify(companies));
+            } catch (e) {}
+        }
+
+        function loadSettings() {
+            try {
+                const raw = localStorage.getItem(SETTINGS_KEY);
+                settings = raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS };
+            } catch (e) {
+                settings = { ...DEFAULT_SETTINGS };
+            }
+        }
+
+        function saveSettingsToStorage() {
+            try {
+                localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+                return true;
+            } catch (e) {
+                showToast('تعذّر حفظ الإعدادات بسبب امتلاء الذاكرة.', 'error');
+                return false;
+            }
+        }
+
+        function applySettingsToUI() {
+            document.getElementById('headerTitle').textContent = settings.title;
+            document.getElementById('headerPhone').textContent = settings.phone;
+            document.getElementById('printTitle').textContent = settings.title;
+            document.getElementById('printPhone').textContent = settings.phone;
+
+            const logoHTML = settings.logo
+                ? `<img src="${settings.logo}" alt="Logo" class="w-full h-full object-cover">`
+                : `<i class="fa-solid fa-spray-can-sparkles text-3xl text-gold-400"></i>`;
+            document.getElementById('headerLogoContainer').innerHTML = logoHTML;
+        }
+
+        function populateCompanySelects() {
+            const filterSel = document.getElementById('companyFilter');
+            const fieldSel = document.getElementById('fieldCompany');
+            if (filterSel) {
+                const prev = filterSel.value;
+                filterSel.innerHTML = `<option value="ALL">كل الشركات</option>` +
+                    companies.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+                if (companies.includes(prev) || prev === 'ALL') filterSel.value = prev;
+            }
+            if (fieldSel) {
+                const prev = fieldSel.value;
+                fieldSel.innerHTML = companies.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+                if (companies.includes(prev)) fieldSel.value = prev;
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[s]));
+        }
+
+        function getCategoryBadge(cat) {
+            if (cat === 'M') return `<span class="bg-blue-900/90 text-blue-100 text-[11px] font-bold px-2.5 py-0.5 rounded-full">رجالي</span>`;
+            if (cat === 'W') return `<span class="bg-rose-800/90 text-rose-100 text-[11px] font-bold px-2.5 py-0.5 rounded-full">نسائي</span>`;
+            return `<span class="bg-amber-700/90 text-amber-100 text-[11px] font-bold px-2.5 py-0.5 rounded-full">للجنسين</span>`;
+        }
+
+        function getFilteredPerfumes() {
+            const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+            const cat = document.getElementById('categoryFilter').value;
+            const comp = document.getElementById('companyFilter').value;
+            return perfumes.map((p, idx) => ({ p, idx })).filter(({ p }) => {
+                if (cat !== 'ALL' && p.category !== cat) return false;
+                if (comp !== 'ALL' && p.company !== comp) return false;
+                if (q) {
+                    const hay = `${p.no || ''} ${p.nameAr || ''} ${p.nameEn || ''} ${p.company || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderCatalog() {
+            const grid = document.getElementById('catalogGrid');
+            const empty = document.getElementById('emptyState');
+            const filtered = getFilteredPerfumes();
+            document.getElementById('catalogCount').textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(({ p, idx }) => {
+                const imgHTML = p.image
+                    ? `<img src="${p.image}" alt="${escapeHtml(p.nameAr)}" class="w-full h-full object-cover">`
+                    : `<div class="w-full h-full bg-gradient-to-br from-slate-100 to-slate-200 flex flex-col items-center justify-center text-slate-400">
+                           <i class="fa-solid fa-spray-can-sparkles text-5xl text-gold-500/70 mb-2"></i>
+                           <span class="text-xs font-bold">${escapeHtml(p.company)}</span>
+                       </div>`;
+
+                const priceHTML = showPrices
+                    ? `<div class="text-lg font-extrabold text-gold-600">${Number(p.price || 0).toLocaleString()} <span class="text-xs font-bold">${escapeHtml(settings.currency)}</span></div>`
+                    : `<div class="text-xs font-bold text-slate-400">السعر مخفي</div>`;
+
+                return `
+                    <div class="perfume-card bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-md transition flex flex-col">
+                        <!-- Big Full-Cover Image -->
+                        <div class="relative w-full aspect-square bg-slate-100 overflow-hidden">
+                            ${imgHTML}
+                            <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+                                <span class="bg-navy-900/90 text-gold-300 text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow">${escapeHtml(p.company)}</span>
+                            </div>
+                            <div class="absolute top-2.5 left-2.5">
+                                ${getCategoryBadge(p.category)}
+                            </div>
+                            ${p.no ? `<span class="absolute bottom-2.5 right-2.5 bg-white/90 text-navy-900 text-[11px] font-bold px-2 py-0.5 rounded-lg shadow">#${escapeHtml(p.no)}</span>` : ''}
+                        </div>
+                        <!-- Card Body -->
+                        <div class="p-4 flex flex-col flex-1 justify-between gap-2">
+                            <div>
+                                <h3 class="font-extrabold text-navy-900 text-base leading-snug">${escapeHtml(p.nameAr)}</h3>
+                                ${p.nameEn ? `<p class="text-xs text-slate-500 font-tajawal mt-0.5" dir="ltr">${escapeHtml(p.nameEn)}</p>` : ''}
+                            </div>
+                            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                                ${priceHTML}
+                                <div class="flex items-center gap-1.5 no-print">
+                                    <button onclick="openPerfumeModal(${idx})" title="تعديل" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-gold-400/30 text-navy-900 transition flex items-center justify-center">
+                                        <i class="fa-solid fa-pen text-xs"></i>
+                                    </button>
+                                    <button onclick="deletePerfume(${idx})" title="حذف" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 transition flex items-center justify-center">
+                                        <i class="fa-solid fa-trash text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function togglePrices() {
+            showPrices = !showPrices;
+            const btn = document.getElementById('togglePricesBtn');
+            btn.innerHTML = showPrices
+                ? `<i class="fa-solid fa-eye"></i> إخفاء الأسعار`
+                : `<i class="fa-solid fa-eye-slash"></i> إظهار الأسعار`;
+            renderCatalog();
+        }
+
+        // Perfume Modal Logic
+        function openPerfumeModal(index = -1) {
+            populateCompanySelects();
+            document.getElementById('editIndex').value = index;
+            if (index >= 0 && perfumes[index]) {
+                const p = perfumes[index];
+                document.getElementById('perfumeModalTitle').textContent = 'تعديل بيانات العطر';
+                document.getElementById('fieldNo').value = p.no || '';
+                document.getElementById('fieldCompany').value = p.company || companies[0];
+                document.getElementById('fieldNameAr').value = p.nameAr || '';
+                document.getElementById('fieldNameEn').value = p.nameEn || '';
+                document.getElementById('fieldCategory').value = p.category || 'U';
+                document.getElementById('fieldPrice').value = p.price || '';
+                document.getElementById('fieldImageData').value = p.image || '';
+                document.getElementById('imagePreviewBox').innerHTML = p.image
+                    ? `<img src="${p.image}" class="w-full h-full object-cover">`
+                    : `<i class="fa-solid fa-image text-2xl text-slate-300"></i>`;
+            } else {
+                document.getElementById('perfumeModalTitle').textContent = 'إضافة عطر جديد';
+                document.getElementById('perfumeForm').reset();
+                document.getElementById('fieldImageData').value = '';
+                document.getElementById('imagePreviewBox').innerHTML = `<i class="fa-solid fa-image text-2xl text-slate-300"></i>`;
+            }
+            const modal = document.getElementById('perfumeModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePerfumeModal() {
+            const modal = document.getElementById('perfumeModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    try {
+                        const maxSize = 600;
+                        let w = img.width, h = img.height;
+                        if (w > maxSize || h > maxSize) {
+                            if (w > h) { h = Math.round((h * maxSize) / w); w = maxSize; }
+                            else { w = Math.round((w * maxSize) / h); h = maxSize; }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        const compressed = canvas.toDataURL('image/jpeg', 0.78);
+                        document.getElementById('fieldImageData').value = compressed;
+                        document.getElementById('imagePreviewBox').innerHTML = `<img src="${compressed}" class="w-full h-full object-cover">`;
+                    } catch (err) {
+                        document.getElementById('fieldImageData').value = e.target.result;
+                        document.getElementById('imagePreviewBox').innerHTML = `<img src="${e.target.result}" class="w-full h-full object-cover">`;
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearFormImage() {
+            document.getElementById('fieldImageData').value = '';
+            document.getElementById('fieldImageFile').value = '';
+            document.getElementById('imagePreviewBox').innerHTML = `<i class="fa-solid fa-image text-2xl text-slate-300"></i>`;
+        }
+
+        function savePerfume(event) {
+            event.preventDefault();
+            try {
+                const editIndex = parseInt(document.getElementById('editIndex').value, 10);
+                const selectedCompany = document.getElementById('fieldCompany').value || companies[0] || 'EMSA';
+                const item = {
+                    no: document.getElementById('fieldNo').value.trim(),
+                    company: selectedCompany,
+                    nameAr: document.getElementById('fieldNameAr').value.trim(),
+                    nameEn: document.getElementById('fieldNameEn').value.trim(),
+                    category: document.getElementById('fieldCategory').value,
+                    price: parseFloat(document.getElementById('fieldPrice').value) || 0,
+                    image: document.getElementById('fieldImageData').value || ''
+                };
+
+                const backup = [...perfumes];
+                if (editIndex >= 0 && perfumes[editIndex]) {
+                    perfumes[editIndex] = item;
+                } else {
+                    perfumes.unshift(item);
+                }
+
+                if (!saveData()) {
+                    perfumes = backup;
+                    return;
+                }
+
+                showToast(editIndex >= 0 ? 'تم تحديث بيانات العطر بنجاح.' : 'تمت إضافة العطر الجديد بنجاح.', 'success');
+                renderCatalog();
+                closePerfumeModal();
+            } catch (err) {
+                console.error('Save Perfume Error:', err);
+                showToast('حدث خطأ أثناء حفظ العطر: ' + (err.message || ''), 'error');
+            }
+        }
+
+        function deletePerfume(index) {
+            if (!perfumes[index]) return;
+            perfumes.splice(index, 1);
+            saveData();
+            renderCatalog();
+            showToast('تم حذف العطر بنجاح.', 'info');
+        }
+
+        // Companies Modal
+        function openCompanyModal() {
+            renderCompaniesList();
+            const modal = document.getElementById('companyModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCompanyModal() {
+            const modal = document.getElementById('companyModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderCompaniesList() {
+            const list = document.getElementById('companiesList');
+            list.innerHTML = companies.map((c, i) => `
+                <div class="flex items-center justify-between bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl">
+                    <span class="font-bold text-navy-900 text-sm">${escapeHtml(c)}</span>
+                    <button onclick="deleteCompany(${i})" class="text-rose-600 hover:text-rose-800 text-xs font-bold">حذف</button>
+                </div>
+            `).join('');
+        }
+
+        function addCompany() {
+            const input = document.getElementById('newCompanyName');
+            const name = input.value.trim();
+            if (!name) return;
+            if (!companies.includes(name)) {
+                companies.push(name);
+                saveCompanies();
+                populateCompanySelects();
+                renderCompaniesList();
+                showToast(`تمت إضافة شركة ${name} بنجاح.`, 'success');
+            }
+            input.value = '';
+        }
+
+        function deleteCompany(idx) {
+            if (companies.length <= 1) {
+                showToast('يجب الإبقاء على شركة واحدة على الأقل.', 'error');
+                return;
+            }
+            companies.splice(idx, 1);
+            saveCompanies();
+            populateCompanySelects();
+            renderCompaniesList();
+        }
+
+        // Settings Modal
+        function openSettingsModal() {
+            document.getElementById('settingTitle').value = settings.title;
+            document.getElementById('settingPhone').value = settings.phone;
+            document.getElementById('settingCurrency').value = settings.currency;
+            document.getElementById('settingsLogoPreview').innerHTML = settings.logo
+                ? `<img src="${settings.logo}" class="w-full h-full object-cover">`
+                : `<i class="fa-solid fa-spray-can-sparkles text-2xl text-gold-400"></i>`;
+            const modal = document.getElementById('settingsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                settings.logo = e.target.result;
+                document.getElementById('settingsLogoPreview').innerHTML = `<img src="${settings.logo}" class="w-full h-full object-cover">`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetLogo() {
+            settings.logo = '';
+            document.getElementById('settingsLogoPreview').innerHTML = `<i class="fa-solid fa-spray-can-sparkles text-2xl text-gold-400"></i>`;
+        }
+
+        function saveSettings() {
+            settings.title = document.getElementById('settingTitle').value.trim() || DEFAULT_SETTINGS.title;
+            settings.phone = document.getElementById('settingPhone').value.trim() || DEFAULT_SETTINGS.phone;
+            settings.currency = document.getElementById('settingCurrency').value.trim() || 'د.ع';
+            if (saveSettingsToStorage()) {
+                applySettingsToUI();
+                renderCatalog();
+                closeSettingsModal();
+                showToast('تم حفظ الإعدادات والشعار بنجاح.', 'success');
+            }
+        }
+
+        // Import / Export
+        function openImportModal() {
+            const modal = document.getElementById('importModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeImportModal() {
+            const modal = document.getElementById('importModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function processImportFile() {
+            const fileInput = document.getElementById('importFileInput');
+            const file = fileInput.files[0];
+            if (!file) { showToast('الرجاء اختيار ملف أولاً.', 'error'); return; }
+            const mode = document.querySelector('input[name="importMode"]:checked').value;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const text = e.target.result;
+                    let imported = [];
+                    if (file.name.toLowerCase().endsWith('.json')) {
+                        imported = JSON.parse(text);
+                    } else {
+                        const lines = text.split(/\r?\n/).filter(l => l.trim());
+                        for (let i = 1; i < lines.length; i++) {
+                            const cols = lines[i].split(',');
+                            imported.push({
+                                no: (cols[0] || '').trim(),
+                                company: (cols[1] || companies[0]).trim(),
+                                nameAr: (cols[2] || '').trim(),
+                                nameEn: (cols[3] || '').trim(),
+                                category: (cols[4] || 'U').trim(),
+                                price: parseFloat(cols[5]) || 0,
+                                image: ''
+                            });
+                        }
+                    }
+                    if (!Array.isArray(imported)) throw new Error('صيغة الملف غير صحيحة');
+                    perfumes = mode === 'replace' ? imported : [...imported, ...perfumes];
+                    saveData();
+                    renderCatalog();
+                    closeImportModal();
+                    showToast(`تم استيراد ${imported.length} عطر بنجاح.`, 'success');
+                } catch (err) {
+                    showToast('خطأ في قراءة الملف: ' + err.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function exportDataJSON() {
+            const blob = new Blob([JSON.stringify(perfumes, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'perfume_catalog.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function confirmResetDemo() {
+            perfumes = [...DEMO_PERFUMES];
+            saveData();
+            renderCatalog();
+            showToast('تمت استعادة البيانات الافتراضية.', 'info');
+        }
+
+        // Helper: Render Arabic text to crisp PNG for jsPDF
+        function textToImageData(text, fontSize = 28, color = '#0b1528', bold = true, width = 600, height = 60, align = 'center') {
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.direction = 'rtl';
+            ctx.font = `${bold ? 'bold' : 'normal'} ${fontSize}px Cairo, Tajawal, Arial, sans-serif`;
+            ctx.fillStyle = color;
+            ctx.textAlign = align;
+            ctx.textBaseline = 'middle';
+            const x = align === 'center' ? width / 2 : (align === 'right' ? width - 10 : 10);
+            ctx.fillText(text, x, height / 2);
+            return canvas.toDataURL('image/png');
+        }
+
+        // Direct PDF Export using jsPDF (4 or 6 large cards per A4 page)
+        async function downloadCatalogPDF() {
+            const btn = document.getElementById('btnDownloadPDF');
+            const origHTML = btn.innerHTML;
+            try {
+                if (!window.jspdf || !window.jspdf.jsPDF) {
+                    showToast('مكتبة PDF لم تُحمّل بعد، تأكد من الاتصال بالإنترنت.', 'error');
+                    return;
+                }
+                const filtered = getFilteredPerfumes().map(x => x.p);
+                if (filtered.length === 0) {
+                    showToast('لا توجد عطور لتصديرها.', 'error');
+                    return;
+                }
+
+                btn.disabled = true;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري الإنشاء...`;
+
+                const perPage = parseInt(document.getElementById('pdfPerPage').value, 10) || 6;
+                const rows = perPage === 4 ? 2 : 3;
+                const cols = 2;
+
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                const pageW = 210, pageH = 297;
+
+                // Cover Page
+                doc.setFillColor(11, 21, 40);
+                doc.rect(0, 0, pageW, pageH, 'F');
+                doc.setDrawColor(212, 175, 55);
+                doc.setLineWidth(1.5);
+                doc.rect(10, 10, pageW - 20, pageH - 20);
+
+                if (settings.logo) {
+                    try { doc.addImage(settings.logo, 'JPEG', pageW / 2 - 22, 60, 44, 44); } catch (e) {}
+                }
+
+                const coverTitle = textToImageData(settings.title, 44, '#f5d98a', true, 900, 90, 'center');
+                doc.addImage(coverTitle, 'PNG', 15, 118, 180, 18);
+
+                const coverEn = textToImageData('LUXURY FRAGRANCE COLLECTION', 26, '#e2e8f0', false, 900, 60, 'center');
+                doc.addImage(coverEn, 'PNG', 15, 140, 180, 12);
+
+                const coverPhone = textToImageData('واتساب: ' + settings.phone, 30, '#d4af37', true, 900, 65, 'center');
+                doc.addImage(coverPhone, 'PNG', 15, 165, 180, 13);
+
+                const coverFooter = textToImageData('الهمام للبرمجيات — 07838529876', 22, '#94a3b8', true, 900, 50, 'center');
+                doc.addImage(coverFooter, 'PNG', 15, 260, 180, 10);
+
+                // Product Pages
+                const marginX = 12, marginTop = 20, marginBottom = 16, gap = 8;
+                const cardW = (pageW - marginX * 2 - gap * (cols - 1)) / cols;
+                const cardH = (pageH - marginTop - marginBottom - gap * (rows - 1)) / rows;
+
+                for (let i = 0; i < filtered.length; i++) {
+                    const posInPage = i % perPage;
+                    if (posInPage === 0) {
+                        doc.addPage();
+                        doc.setFillColor(248, 250, 252);
+                        doc.rect(0, 0, pageW, pageH, 'F');
+                        // Page Header
+                        const hImg = textToImageData(settings.title, 22, '#0b1528', true, 700, 44, 'center');
+                        doc.addImage(hImg, 'PNG', 35, 5, 140, 9);
+                        // Page Footer
+                        const fImg = textToImageData(`الهمام للبرمجيات — 07838529876 | صفحة ${Math.floor(i / perPage) + 1}`, 18, '#64748b', true, 800, 36, 'center');
+                        doc.addImage(fImg, 'PNG', 25, pageH - 12, 160, 7);
+                    }
+
+                    const col = posInPage % cols;
+                    const row = Math.floor(posInPage / cols);
+                    const x = marginX + col * (cardW + gap);
+                    const y = marginTop + row * (cardH + gap);
+
+                    // Card Box
+                    doc.setFillColor(255, 255, 255);
+                    doc.setDrawColor(212, 175, 55);
+                    doc.setLineWidth(0.5);
+                    doc.roundedRect(x, y, cardW, cardH, 3, 3, 'FD');
+
+                    const item = filtered[i];
+                    const imgH = cardH - 26;
+
+                    // Full-cover image area
+                    if (item.image) {
+                        try {
+                            doc.addImage(item.image, 'JPEG', x + 1, y + 1, cardW - 2, imgH);
+                        } catch (e) {}
+                    } else {
+                        doc.setFillColor(241, 245, 249);
+                        doc.rect(x + 1, y + 1, cardW - 2, imgH, 'F');
+                        const compImg = textToImageData(item.company || 'EMSA', 30, '#94a3b8', true, 400, 60, 'center');
+                        doc.addImage(compImg, 'PNG', x + 10, y + imgH / 2 - 6, cardW - 20, 12);
+                    }
+
+                    // Name AR
+                    const nameImg = textToImageData(item.nameAr || '', 26, '#0b1528', true, 520, 48, 'center');
+                    doc.addImage(nameImg, 'PNG', x + 2, y + imgH + 2, cardW - 4, 10);
+
+                    // Price & Company
+                    const priceText = showPrices ? `${Number(item.price || 0).toLocaleString()} ${settings.currency}` : (item.company || '');
+                    const subImg = textToImageData(priceText, 24, '#b38f22', true, 520, 44, 'center');
+                    doc.addImage(subImg, 'PNG', x + 2, y + imgH + 12, cardW - 4, 9);
+                }
+
+                doc.save('كتالوج_العطور.pdf');
+                showToast('تم حفظ ملف الـ PDF بنجاح!', 'success');
+            } catch (err) {
+                console.error('PDF Error:', err);
+                showToast('تعذّر إنشاء PDF: ' + (err.message || ''), 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHTML;
+            }
+        }
+    </script>
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.error));
+}
+</script>
+</body>
+</html>
