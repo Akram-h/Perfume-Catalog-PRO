@@ -1,0 +1,44 @@
+{
+  "name": "perfume-catalog-pro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "كتالوج العطور الفاخر - الهمام للبرمجيات",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "build:web": "node scripts/prepare-web.cjs",
+    "build:win": "npm run build:web && electron-builder --win nsis --x64",
+    "build:android": "npm run build:web && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.4.3",
+    "@capacitor/core": "7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.4.3",
+    "electron": "35.7.5",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "iq.alhammam.perfumecatalog",
+    "productName": "Perfume Catalog PRO",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "www/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "Perfume-Catalog-PRO-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
