@@ -1,0 +1,8 @@
+{
+  "appId": "iq.alhammam.perfumecatalog",
+  "appName": "كتالوج العطور",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
