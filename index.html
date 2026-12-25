@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- jsPDF for Direct PDF Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="./native-pdf.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -999,6 +1000,15 @@
                 }
 
                 const pdfBlob = doc.output('blob');
+                const isNativeApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+
+                // Native Android/iOS app: write the real PDF file to Documents before reporting success.
+                if (isNativeApp && typeof window.saveCatalogPdf === 'function') {
+                    await window.saveCatalogPdf(pdfBlob);
+                    showToast('تم حفظ ملف PDF بنجاح داخل مجلد المستندات.', 'success');
+                    return;
+                }
+
                 const pdfUrl = URL.createObjectURL(pdfBlob);
                 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
                     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
