@@ -15,8 +15,8 @@
   },
   "devDependencies": {
     "@capacitor/cli": "7.4.3",
-    "electron": "35.7.5",
-    "electron-builder": "26.0.12"
+    "electron": "22.3.27",
+    "electron-builder": "24.13.3"
   },
   "build": {
     "appId": "iq.alhammam.perfumecatalog",
