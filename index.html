@@ -999,19 +999,24 @@
                 }
 
                 const pdfBlob = doc.output('blob');
-                const pdfFile = new File([pdfBlob], 'كتالوج_العطور.pdf', { type: 'application/pdf' });
+                const pdfUrl = URL.createObjectURL(pdfBlob);
+                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-                // On mobile, use the native share/save sheet so the user can choose
-                // Save to Files / Documents instead of showing a false success toast.
-                if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [pdfFile] }))) {
-                    await navigator.share({
-                        files: [pdfFile],
-                        title: 'كتالوج العطور',
-                        text: 'ملف كتالوج العطور بصيغة PDF'
-                    });
-                    showToast('تم فتح خيارات الحفظ. اختر حفظ في الملفات وحدد مجلد المستندات.', 'success');
+                if (isIOS) {
+                    // iOS Safari/PWA handles PDF blobs more reliably in its own viewer.
+                    const opened = window.open(pdfUrl, '_blank');
+                    if (!opened) {
+                        const link = document.createElement('a');
+                        link.href = pdfUrl;
+                        link.target = '_blank';
+                        link.rel = 'noopener';
+                        document.body.appendChild(link);
+                        link.click();
+                        link.remove();
+                    }
+                    showToast('تم تجهيز ملف PDF. من شاشة المعاينة اضغط مشاركة ثم حفظ في الملفات واختر مجلد المستندات.', 'info');
                 } else {
-                    const pdfUrl = URL.createObjectURL(pdfBlob);
                     const link = document.createElement('a');
                     link.href = pdfUrl;
                     link.download = 'كتالوج_العطور.pdf';
@@ -1019,9 +1024,9 @@
                     document.body.appendChild(link);
                     link.click();
                     link.remove();
-                    setTimeout(() => URL.revokeObjectURL(pdfUrl), 60000);
-                    showToast('بدأ تنزيل ملف PDF. تحقق من التنزيلات أو اختر حفظ في الملفات.', 'success');
+                    showToast('تم تجهيز ملف PDF وبدء التنزيل. تحقق من مجلد التنزيلات.', 'info');
                 }
+                setTimeout(() => URL.revokeObjectURL(pdfUrl), 5 * 60 * 1000);
             } catch (err) {
                 console.error('PDF Error:', err);
                 showToast('تعذّر إنشاء PDF: ' + (err.message || ''), 'error');
