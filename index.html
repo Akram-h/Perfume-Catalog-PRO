@@ -14,7 +14,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- jsPDF for Direct PDF Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="./native-pdf.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -76,12 +75,6 @@
         }
         .print-only { display: none; }
     </style>
-<link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#0b1528">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="كتالوج العطور">
-<link rel="apple-touch-icon" href="./icon.svg">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -251,9 +244,14 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-navy-900 mb-1">السعر (د.ع أو $) *</label>
-                        <input type="number" step="any" id="fieldPrice" required placeholder="20000" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-gold-500 outline-none text-sm">
+                        <label class="block text-xs font-bold text-navy-900 mb-1">التركيز / الحجم (الكمية)</label>
+                        <input type="text" id="fieldSize" placeholder="مثال: 100 مل - EDP" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-gold-500 outline-none text-sm">
                     </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-navy-900 mb-1">السعر (د.ع أو $) *</label>
+                    <input type="number" step="any" id="fieldPrice" required placeholder="20000" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-gold-500 outline-none text-sm">
                 </div>
 
                 <!-- Image Upload -->
@@ -379,13 +377,13 @@
             logo: ''
         };
         const DEMO_PERFUMES = [
-            { no: '100', company: 'EMSA', nameAr: 'إلين هايبر سينس', nameEn: 'Alien Hypersense - Mugler', category: 'W', price: 25000, image: '' },
-            { no: '101', company: 'EMSA', nameAr: 'الوسام الأبيض', nameEn: 'Al Wisam White', category: 'M', price: 20000, image: '' },
-            { no: '102', company: 'EMSA', nameAr: 'نيشاني هاسيفات', nameEn: 'Nishane Hacivat', category: 'U', price: 25000, image: '' },
-            { no: '103', company: 'DHH', nameAr: 'أمير الشباب', nameEn: 'Ameer Al Shabab', category: 'M', price: 20000, image: '' },
-            { no: '104', company: 'CR', nameAr: 'الليمون الصناعي', nameEn: 'Silver Classic Lemon', category: 'U', price: 10000, image: '' },
-            { no: '105', company: 'SOZIO', nameAr: 'كوكو شانيل', nameEn: 'Coco Chanel', category: 'W', price: 22000, image: '' },
-            { no: '106', company: 'LATTAFA', nameAr: 'عود الملوك', nameEn: 'Oud Al Mulook', category: 'M', price: 18000, image: '' }
+            { no: '100', company: 'EMSA', nameAr: 'إلين هايبر سينس', nameEn: 'Alien Hypersense - Mugler', category: 'W', size: '90 مل - EDP', price: 25000, image: '' },
+            { no: '101', company: 'EMSA', nameAr: 'الوسام الأبيض', nameEn: 'Al Wisam White', category: 'M', size: '100 مل - EDP', price: 20000, image: '' },
+            { no: '102', company: 'EMSA', nameAr: 'نيشاني هاسيفات', nameEn: 'Nishane Hacivat', category: 'U', size: '100 مل - Extrait', price: 25000, image: '' },
+            { no: '103', company: 'DHH', nameAr: 'أمير الشباب', nameEn: 'Ameer Al Shabab', category: 'M', size: '100 مل - مركز', price: 20000, image: '' },
+            { no: '104', company: 'CR', nameAr: 'الليمون الصناعي', nameEn: 'Silver Classic Lemon', category: 'U', size: '100 مل', price: 10000, image: '' },
+            { no: '105', company: 'SOZIO', nameAr: 'كوكو شانيل', nameEn: 'Coco Chanel', category: 'W', size: '100 مل - EDP', price: 22000, image: '' },
+            { no: '106', company: 'LATTAFA', nameAr: 'عود الملوك', nameEn: 'Oud Al Mulook', category: 'M', size: '100 مل - EDP', price: 18000, image: '' }
         ];
 
         let perfumes = [];
@@ -550,8 +548,12 @@
                        </div>`;
 
                 const priceHTML = showPrices
-                    ? `<div class="text-lg font-extrabold text-gold-600">${Number(p.price || 0).toLocaleString()} <span class="text-xs font-bold">${escapeHtml(settings.currency)}</span></div>`
-                    : `<div class="text-xs font-bold text-slate-400">السعر مخفي</div>`;
+                    ? `<div class="text-xl font-extrabold text-gold-600">${Number(p.price || 0).toLocaleString()} <span class="text-sm font-bold">${escapeHtml(settings.currency)}</span></div>`
+                    : `<div class="text-sm font-bold text-slate-400">السعر مخفي</div>`;
+
+                const sizeBadge = p.size
+                    ? `<span class="inline-flex items-center gap-1 mt-1.5 bg-amber-50 text-navy-900 border border-gold-400/60 text-xs font-extrabold px-2.5 py-0.5 rounded-lg"><i class="fa-solid fa-flask text-gold-600 text-[10px]"></i> ${escapeHtml(p.size)}</span>`
+                    : '';
 
                 return `
                     <div class="perfume-card bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-md transition flex flex-col">
@@ -559,18 +561,19 @@
                         <div class="relative w-full aspect-square bg-slate-100 overflow-hidden">
                             ${imgHTML}
                             <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
-                                <span class="bg-navy-900/90 text-gold-300 text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow">${escapeHtml(p.company)}</span>
+                                <span class="bg-navy-900/90 text-gold-300 text-xs font-bold px-2.5 py-0.5 rounded-full shadow">${escapeHtml(p.company)}</span>
                             </div>
                             <div class="absolute top-2.5 left-2.5">
                                 ${getCategoryBadge(p.category)}
                             </div>
-                            ${p.no ? `<span class="absolute bottom-2.5 right-2.5 bg-white/90 text-navy-900 text-[11px] font-bold px-2 py-0.5 rounded-lg shadow">#${escapeHtml(p.no)}</span>` : ''}
+                            ${p.no ? `<span class="absolute bottom-2.5 right-2.5 bg-white/90 text-navy-900 text-xs font-bold px-2 py-0.5 rounded-lg shadow">#${escapeHtml(p.no)}</span>` : ''}
                         </div>
                         <!-- Card Body -->
                         <div class="p-4 flex flex-col flex-1 justify-between gap-2">
                             <div>
-                                <h3 class="font-extrabold text-navy-900 text-base leading-snug">${escapeHtml(p.nameAr)}</h3>
-                                ${p.nameEn ? `<p class="text-xs text-slate-500 font-tajawal mt-0.5" dir="ltr">${escapeHtml(p.nameEn)}</p>` : ''}
+                                <h3 class="font-extrabold text-navy-900 text-xl leading-snug">${escapeHtml(p.nameAr)}</h3>
+                                ${p.nameEn ? `<p class="text-sm text-slate-600 font-bold font-tajawal mt-0.5" dir="ltr">${escapeHtml(p.nameEn)}</p>` : ''}
+                                ${sizeBadge}
                             </div>
                             <div class="flex items-center justify-between pt-2 border-t border-slate-100">
                                 ${priceHTML}
@@ -610,6 +613,7 @@
                 document.getElementById('fieldNameAr').value = p.nameAr || '';
                 document.getElementById('fieldNameEn').value = p.nameEn || '';
                 document.getElementById('fieldCategory').value = p.category || 'U';
+                document.getElementById('fieldSize').value = p.size || '';
                 document.getElementById('fieldPrice').value = p.price || '';
                 document.getElementById('fieldImageData').value = p.image || '';
                 document.getElementById('imagePreviewBox').innerHTML = p.image
@@ -680,6 +684,7 @@
                     nameAr: document.getElementById('fieldNameAr').value.trim(),
                     nameEn: document.getElementById('fieldNameEn').value.trim(),
                     category: document.getElementById('fieldCategory').value,
+                    size: document.getElementById('fieldSize').value.trim(),
                     price: parseFloat(document.getElementById('fieldPrice').value) || 0,
                     image: document.getElementById('fieldImageData').value || ''
                 };
@@ -975,7 +980,7 @@
                     doc.roundedRect(x, y, cardW, cardH, 3, 3, 'FD');
 
                     const item = filtered[i];
-                    const imgH = cardH - 26;
+                    const imgH = cardH - 32;
 
                     // Full-cover image area
                     if (item.image) {
@@ -985,58 +990,28 @@
                     } else {
                         doc.setFillColor(241, 245, 249);
                         doc.rect(x + 1, y + 1, cardW - 2, imgH, 'F');
-                        const compImg = textToImageData(item.company || 'EMSA', 30, '#94a3b8', true, 400, 60, 'center');
+                        const compImg = textToImageData(item.company || 'EMSA', 34, '#94a3b8', true, 400, 60, 'center');
                         doc.addImage(compImg, 'PNG', x + 10, y + imgH / 2 - 6, cardW - 20, 12);
                     }
 
-                    // Name AR
-                    const nameImg = textToImageData(item.nameAr || '', 26, '#0b1528', true, 520, 48, 'center');
-                    doc.addImage(nameImg, 'PNG', x + 2, y + imgH + 2, cardW - 4, 10);
+                    // Name AR (Larger & Bolder)
+                    const nameImg = textToImageData(item.nameAr || '', 38, '#0b1528', true, 560, 56, 'center');
+                    doc.addImage(nameImg, 'PNG', x + 2, y + imgH + 1.5, cardW - 4, 11);
 
-                    // Price & Company
-                    const priceText = showPrices ? `${Number(item.price || 0).toLocaleString()} ${settings.currency}` : (item.company || '');
-                    const subImg = textToImageData(priceText, 24, '#b38f22', true, 520, 44, 'center');
-                    doc.addImage(subImg, 'PNG', x + 2, y + imgH + 12, cardW - 4, 9);
-                }
-
-                const pdfBlob = doc.output('blob');
-                const isNativeApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
-
-                // Native Android/iOS app: write the real PDF file to Documents before reporting success.
-                if (isNativeApp && typeof window.saveCatalogPdf === 'function') {
-                    await window.saveCatalogPdf(pdfBlob);
-                    showToast('تم حفظ ملف PDF بنجاح داخل مجلد المستندات.', 'success');
-                    return;
-                }
-
-                const pdfUrl = URL.createObjectURL(pdfBlob);
-                const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-                    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-                if (isIOS) {
-                    // iOS Safari/PWA handles PDF blobs more reliably in its own viewer.
-                    const opened = window.open(pdfUrl, '_blank');
-                    if (!opened) {
-                        const link = document.createElement('a');
-                        link.href = pdfUrl;
-                        link.target = '_blank';
-                        link.rel = 'noopener';
-                        document.body.appendChild(link);
-                        link.click();
-                        link.remove();
+                    // Size / Concentration
+                    if (item.size) {
+                        const sizeImg = textToImageData(`الحجم / التركيز: ${item.size}`, 24, '#334155', true, 560, 40, 'center');
+                        doc.addImage(sizeImg, 'PNG', x + 2, y + imgH + 12.5, cardW - 4, 8);
                     }
-                    showToast('تم تجهيز ملف PDF. من شاشة المعاينة اضغط مشاركة ثم حفظ في الملفات واختر مجلد المستندات.', 'info');
-                } else {
-                    const link = document.createElement('a');
-                    link.href = pdfUrl;
-                    link.download = 'كتالوج_العطور.pdf';
-                    link.style.display = 'none';
-                    document.body.appendChild(link);
-                    link.click();
-                    link.remove();
-                    showToast('تم تجهيز ملف PDF وبدء التنزيل. تحقق من مجلد التنزيلات.', 'info');
+
+                    // Price & Company (Larger)
+                    const priceText = showPrices ? `${Number(item.price || 0).toLocaleString()} ${settings.currency}` : (item.company || '');
+                    const subImg = textToImageData(priceText, 32, '#b38f22', true, 560, 50, 'center');
+                    doc.addImage(subImg, 'PNG', x + 2, y + imgH + 20.5, cardW - 4, 10);
                 }
-                setTimeout(() => URL.revokeObjectURL(pdfUrl), 5 * 60 * 1000);
+
+                doc.save('كتالوج_العطور.pdf');
+                showToast('تم حفظ ملف الـ PDF بنجاح!', 'success');
             } catch (err) {
                 console.error('PDF Error:', err);
                 showToast('تعذّر إنشاء PDF: ' + (err.message || ''), 'error');
@@ -1046,10 +1021,5 @@
             }
         }
     </script>
-<script>
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.error));
-}
-</script>
 </body>
 </html>
