@@ -1010,8 +1010,67 @@
                     doc.addImage(subImg, 'PNG', x + 2, y + imgH + 20.5, cardW - 4, 10);
                 }
 
-                doc.save('كتالوج_العطور.pdf');
-                showToast('تم حفظ ملف الـ PDF بنجاح!', 'success');
+                // Create a real PDF Blob before reporting any success.
+                const pdfBlob = doc.output('blob');
+                const fileName = 'كتالوج_العطور.pdf';
+                const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+
+                // Android native app: write to the public Documents folder.
+                const fileSystem = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
+                if (isNative && fileSystem) {
+                    const bytes = new Uint8Array(await pdfBlob.arrayBuffer());
+                    let binary = '';
+                    for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+                        binary += String.fromCharCode.apply(null, bytes.subarray(offset, offset + 0x8000));
+                    }
+                    const saved = await fileSystem.writeFile({
+                        path: fileName,
+                        data: btoa(binary),
+                        directory: 'DOCUMENTS',
+                        recursive: true
+                    });
+                    if (!saved || !saved.uri) throw new Error('لم يؤكد نظام الهاتف كتابة الملف.');
+                    showToast('تم حفظ ملف PDF داخل مجلد Documents.', 'success');
+                    return;
+                }
+
+                // iPhone / mobile browser: share the PDF file, or open it for manual saving.
+                const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+                    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+                const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+                if (isMobile && navigator.share && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+                    await navigator.share({ files: [pdfFile], title: 'كتالوج العطور' });
+                    showToast('تم فتح المشاركة؛ اختر حفظ في الملفات أو التنزيل.', 'success');
+                    return;
+                }
+
+                const pdfUrl = URL.createObjectURL(pdfBlob);
+                if (isMobile) {
+                    const opened = window.open(pdfUrl, '_blank');
+                    if (!opened) {
+                        const link = document.createElement('a');
+                        link.href = pdfUrl;
+                        link.target = '_blank';
+                        link.rel = 'noopener';
+                        link.textContent = 'فتح ملف PDF ثم اختيار مشاركة أو حفظ في الملفات';
+                        link.style.cssText = 'position:fixed;z-index:99999;bottom:20px;left:5%;width:90%;padding:16px;background:#0b1528;color:#f5d98a;text-align:center;border-radius:12px;font-weight:bold';
+                        document.body.appendChild(link);
+                        showToast('لم يتم الحفظ تلقائياً؛ اضغط رابط فتح PDF الظاهر أسفل الشاشة.', 'info');
+                    } else {
+                        showToast('تم فتح ملف PDF؛ اختر مشاركة ثم حفظ في الملفات.', 'info');
+                    }
+                    setTimeout(() => URL.revokeObjectURL(pdfUrl), 600000);
+                    return;
+                }
+
+                const link = document.createElement('a');
+                link.href = pdfUrl;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(pdfUrl), 60000);
+                showToast('تم تجهيز تنزيل ملف PDF.', 'success');
             } catch (err) {
                 console.error('PDF Error:', err);
                 showToast('تعذّر إنشاء PDF: ' + (err.message || ''), 'error');
