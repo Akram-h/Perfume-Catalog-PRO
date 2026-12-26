@@ -376,6 +376,7 @@
         </div>
     </div>
 
+    <script src="./native-pdf.js"></script>
     <script>
         const DATA_KEY = 'alhumam_perfumes_v2';
         const COMPANIES_KEY = 'alhumam_companies_v2';
@@ -1384,13 +1385,12 @@
                 }
 
                 const pdfBlob = doc.output('blob');
-                const isNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
-                if (isNative && typeof window.saveCatalogPdf === 'function') {
+                if (window.catalogPdfIsNative === true && typeof window.saveCatalogPdf === 'function') {
                     await window.saveCatalogPdf(pdfBlob);
-                    showToast('تم إنشاء ملف PDF وفتح قائمة الحفظ والمشاركة. اختر حفظ إلى الملفات أو التنزيلات.', 'success');
+                    showToast('تم تجهيز ملف PDF وفتح قائمة المشاركة. اختر حفظ إلى الملفات أو التنزيلات، أو واتساب.', 'success');
                 } else {
                     doc.save('كتالوج_العطور.pdf');
-                    showToast('تم إنشاء ملف PDF. تحقق من التنزيلات أو مجلد الملفات.', 'success');
+                    showToast('تم إنشاء ملف PDF. افتح التنزيلات للعثور عليه.', 'success');
                 }
             } catch (err) {
                 console.error('PDF Error:', err);
