@@ -1015,9 +1015,12 @@
                 const fileName = 'كتالوج_العطور.pdf';
                 const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 
-                // Android native app: write to the public Documents folder.
-                const fileSystem = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
-                if (isNative && fileSystem) {
+                // Android native app: save privately to Cache (no public-storage permission needed),
+                // then open the native share sheet so the user can choose Save to device/Files.
+                const plugins = window.Capacitor && window.Capacitor.Plugins;
+                const fileSystem = plugins && plugins.Filesystem;
+                const sharePlugin = plugins && plugins.Share;
+                if (isNative && fileSystem && sharePlugin) {
                     const bytes = new Uint8Array(await pdfBlob.arrayBuffer());
                     let binary = '';
                     for (let offset = 0; offset < bytes.length; offset += 0x8000) {
@@ -1026,12 +1029,21 @@
                     const saved = await fileSystem.writeFile({
                         path: fileName,
                         data: btoa(binary),
-                        directory: 'DOCUMENTS',
+                        directory: 'CACHE',
                         recursive: true
                     });
-                    if (!saved || !saved.uri) throw new Error('لم يؤكد نظام الهاتف كتابة الملف.');
-                    showToast('تم حفظ ملف PDF داخل مجلد Documents.', 'success');
+                    if (!saved || !saved.uri) throw new Error('تعذّر تجهيز ملف PDF للمشاركة.');
+                    await sharePlugin.share({
+                        title: 'كتالوج العطور',
+                        text: 'ملف كتالوج العطور PDF',
+                        url: saved.uri,
+                        dialogTitle: 'حفظ أو مشاركة ملف PDF'
+                    });
+                    showToast('تم تجهيز ملف PDF. اختر حفظ إلى الملفات أو التنزيل من قائمة المشاركة.', 'success');
                     return;
+                }
+                if (isNative && (!fileSystem || !sharePlugin)) {
+                    throw new Error('ميزة مشاركة الملفات غير متوفرة في هذه النسخة. حدّث التطبيق.');
                 }
 
                 // iPhone / mobile browser: share the PDF file, or open it for manual saving.
