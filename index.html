@@ -1383,8 +1383,15 @@
                     doc.addImage(subImg, 'PNG', x + 2, y + imgH + 20.5, cardW - 4, 10);
                 }
 
-                doc.save('كتالوج_العطور.pdf');
-                showToast('تم حفظ ملف الـ PDF بنجاح!', 'success');
+                const pdfBlob = doc.output('blob');
+                const isNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+                if (isNative && typeof window.saveCatalogPdf === 'function') {
+                    await window.saveCatalogPdf(pdfBlob);
+                    showToast('تم إنشاء ملف PDF وفتح قائمة الحفظ والمشاركة. اختر حفظ إلى الملفات أو التنزيلات.', 'success');
+                } else {
+                    doc.save('كتالوج_العطور.pdf');
+                    showToast('تم إنشاء ملف PDF. تحقق من التنزيلات أو مجلد الملفات.', 'success');
+                }
             } catch (err) {
                 console.error('PDF Error:', err);
                 showToast('تعذّر إنشاء PDF: ' + (err.message || ''), 'error');
